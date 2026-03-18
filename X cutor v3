@@ -1,0 +1,154 @@
+--// X CUTOR V3.0.0
+
+-- GUI
+local gui = Instance.new("ScreenGui")
+gui.Parent = game.CoreGui
+
+-- 🔵 Floating X Icon
+local icon = Instance.new("ImageButton")
+icon.Parent = gui
+icon.Size = UDim2.new(0, 60, 0, 60)
+icon.Position = UDim2.new(0, 100, 0, 100)
+icon.Image = "rbxassetid://file_00000000b2d07208a9580f23f1cdff71"
+icon.BackgroundTransparency = 1
+icon.Active = true
+icon.Draggable = true
+
+-- 📦 Main Frame
+local frame = Instance.new("Frame")
+frame.Parent = gui
+frame.Size = UDim2.new(0, 500, 0, 350)
+frame.Position = UDim2.new(0.5, -250, 0.5, -175)
+frame.BackgroundColor3 = Color3.fromRGB(40,40,40)
+frame.Visible = false
+frame.Active = true
+frame.Draggable = true
+
+-- Title
+local title = Instance.new("TextLabel")
+title.Parent = frame
+title.Size = UDim2.new(1, -40, 0, 30)
+title.BackgroundColor3 = Color3.fromRGB(25,25,25)
+title.Text = "X Cutor V3.0.0"
+title.TextColor3 = Color3.new(1,1,1)
+title.TextSize = 18
+
+-- ❌ Close Button
+local close = Instance.new("ImageButton")
+close.Parent = frame
+close.Size = UDim2.new(0, 30, 0, 30)
+close.Position = UDim2.new(1, -30, 0, 0)
+close.Image = "rbxassetid://file_00000000b2d07208a9580f23f1cdff71"
+close.BackgroundTransparency = 1
+
+close.MouseButton1Click:Connect(function()
+	frame.Visible = false
+end)
+
+-- 🔎 Search Bar
+local search = Instance.new("TextBox")
+search.Parent = frame
+search.Size = UDim2.new(0.4, -10, 0, 30)
+search.Position = UDim2.new(0.6, 0, 0, 40)
+search.PlaceholderText = "Search scripts..."
+search.Text = ""
+search.BackgroundColor3 = Color3.fromRGB(30,30,30)
+search.TextColor3 = Color3.new(1,1,1)
+
+-- 📜 Script List
+local list = Instance.new("ScrollingFrame")
+list.Parent = frame
+list.Size = UDim2.new(0.4, -10, 0, 260)
+list.Position = UDim2.new(0.6, 0, 0, 80)
+list.BackgroundColor3 = Color3.fromRGB(30,30,30)
+list.ScrollBarThickness = 6
+
+local layout = Instance.new("UIListLayout", list)
+
+-- 📝 TextBox
+local box = Instance.new("TextBox")
+box.Parent = frame
+box.Size = UDim2.new(0.58, -10, 0, 260)
+box.Position = UDim2.new(0, 10, 0, 40)
+box.BackgroundColor3 = Color3.fromRGB(20,20,20)
+box.TextColor3 = Color3.new(1,1,1)
+box.MultiLine = true
+box.ClearTextOnFocus = false
+box.TextXAlignment = Enum.TextXAlignment.Left
+box.TextYAlignment = Enum.TextYAlignment.Top
+box.Text = "-- paste script here"
+
+-- ▶ Execute
+local execute = Instance.new("TextButton")
+execute.Parent = frame
+execute.Size = UDim2.new(0.29, -5, 0, 30)
+execute.Position = UDim2.new(0, 10, 1, -35)
+execute.Text = "Execute"
+execute.BackgroundColor3 = Color3.fromRGB(0,170,0)
+
+execute.MouseButton1Click:Connect(function()
+	local f, err = loadstring(box.Text)
+	if f then
+		pcall(f)
+	else
+		warn(err)
+	end
+end)
+
+-- 🧹 Clear
+local clear = Instance.new("TextButton")
+clear.Parent = frame
+clear.Size = UDim2.new(0.29, -5, 0, 30)
+clear.Position = UDim2.new(0.31, 5, 1, -35)
+clear.Text = "Clear"
+clear.BackgroundColor3 = Color3.fromRGB(170,0,0)
+
+clear.MouseButton1Click:Connect(function()
+	box.Text = ""
+end)
+
+-- 📦 Script Data
+local scripts = {
+	{name="Infinite Yield", code="-- paste loadstring here"},
+	{name="Nameless Admin", code="-- paste loadstring here"},
+	{name="Dex Explorer", code="-- paste loadstring here"},
+	{name="Kiaciahook (Rivals)", code="-- Rivals only"},
+	{name="Solix Hub (Rivals)", code="-- Rivals only"},
+	{name="Sigma Saken (Forsaken)", code="-- Forsaken only"},
+	{name="Aimbot (Rayfield UI)", code="-- your aimbot here"}
+}
+
+-- 🔄 Update List
+local function updateList(txt)
+	list:ClearAllChildren()
+	layout.Parent = list
+	
+	for _,v in pairs(scripts) do
+		if txt == "" or string.find(string.lower(v.name), string.lower(txt)) then
+			local btn = Instance.new("TextButton")
+			btn.Parent = list
+			btn.Size = UDim2.new(1,0,0,30)
+			btn.Text = v.name
+			btn.BackgroundColor3 = Color3.fromRGB(50,50,50)
+			btn.TextColor3 = Color3.new(1,1,1)
+
+			btn.MouseButton1Click:Connect(function()
+				box.Text = v.code
+			end)
+		end
+	end
+	
+	list.CanvasSize = UDim2.new(0,0,0,layout.AbsoluteContentSize.Y)
+end
+
+updateList("")
+
+-- 🔎 Search Function
+search:GetPropertyChangedSignal("Text"):Connect(function()
+	updateList(search.Text)
+end)
+
+-- 🔁 Toggle UI
+icon.MouseButton1Click:Connect(function()
+	frame.Visible = not frame.Visible
+end)
